@@ -1,52 +1,53 @@
 
-import { Search, Code2, Trophy } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 
-function ContestHero() {
+function ContestFilters({ search, setSearch, sort, setSort }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-14 text-white sm:px-12 lg:px-16">
-      <div className="relative z-10 max-w-2xl">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-sm">
-          <Trophy size={16} />
-          CODING COMPETITIONS
+    <div className="mb-7 rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+        {/* Search */}
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-gray-700">
+            Search Contest
+          </label>
+
+          <div className="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3 focus-within:border-blue-500">
+            <Search size={18} className="text-gray-400" />
+
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by contest name..."
+              className="w-full bg-transparent text-sm outline-none"
+            />
+          </div>
         </div>
 
-        <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
-          Discover Coding
-          <span className="block text-cyan-200">
-            Contests & Challenges.
-          </span>
-        </h1>
+        {/* Sorting */}
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-gray-700">
+            Sort Contests
+          </label>
 
-        <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 sm:text-base">
-          Challenge yourself, compete with developers worldwide,
-          and improve your problem-solving skills.
-        </p>
+          <div className="flex items-center gap-3 rounded-xl border border-gray-200 px-4 py-3">
+            <SlidersHorizontal size={18} className="text-gray-400" />
 
-        <div className="mt-8 flex max-w-xl items-center gap-3 rounded-xl bg-white p-2">
-          <Search className="ml-2 text-gray-400" size={21} />
-
-          <input
-            type="text"
-            placeholder="Search coding contests..."
-            className="w-full bg-transparent px-2 py-2 text-sm text-gray-800 outline-none placeholder:text-gray-400"
-          />
-
-          <button className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
-            Search
-          </button>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="w-full bg-transparent text-sm outline-none"
+            >
+              <option value="soonest">Soonest First</option>
+              <option value="latest">Latest First</option>
+            </select>
+          </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-2 text-sm text-white/80">
-          <Code2 size={17} />
-          Codeforces · LeetCode · CodeChef · AtCoder
-        </div>
       </div>
-
-      <div className="pointer-events-none absolute -right-16 -top-20 h-80 w-80 rounded-full border-[40px] border-white/10" />
-
-      <div className="pointer-events-none absolute -bottom-32 right-32 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
-    </section>
+    </div>
   );
 }
 
-export default ContestHero;
+export default ContestFilters;

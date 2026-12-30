@@ -1,77 +1,139 @@
 
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+
 import {
   Menu,
   X,
   Search,
   Sparkles,
+  Compass,
   Trophy,
   Code2,
+  GraduationCap,
   BookOpen,
-  Compass,
 } from "lucide-react";
 
-function Navbar({ onSearch }) {
+function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
 
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // Navbar navigation links with consistent Lucide icons
   const navLinks = [
-    { name: "Explore", path: "/explore", icon: Compass },
-    { name: "Hackathons", path: "/hackathons", icon: Trophy },
-    { name: "Coding Contests", path: "/contests", icon: Code2 },
-    { name: "Free Courses", path: "/courses", icon: BookOpen },
+    {
+      name: "Explore",
+      path: "/explore",
+      icon: Compass,
+    },
+    {
+      name: "Hackathons",
+      path: "/hackathons",
+      icon: Trophy,
+    },
+    {
+      name: "Coding Contests",
+      path: "/contests",
+      icon: Code2,
+    },
+    {
+      name: "Workshops",
+      path: "/workshops",
+      icon: GraduationCap,
+    },
+    {
+      name: "Free Courses",
+      path: "/courses",
+      icon: BookOpen,
+    },
   ];
 
+  // Global search
   const handleSearch = (e) => {
     e.preventDefault();
-    onSearch?.(query.trim());
+
+    const searchQuery = query.trim();
+
+    if (!searchQuery) return;
+
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`);
+
+    setQuery("");
+    setMenuOpen(false);
+  };
+
+  // Active navigation style
+  const isActive = (path) => {
+    if (path === "/explore") {
+      return (
+        location.pathname === "/explore" &&
+        !location.pathname.includes("/explore/")
+      );
+    }
+
+    return (
+      location.pathname === path ||
+      location.pathname.startsWith(path + "/")
+    );
   };
 
   return (
-    <div className="w-full bg-white border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-        <div className="h-20 flex items-center justify-between gap-4">
+        <div className="flex h-20 items-center justify-between gap-4">
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white">
+          <Link to="/" className="flex shrink-0 items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
               <Sparkles size={23} />
             </div>
 
             <div>
-              <h1 className="text-xl font-bold text-gray-900 tracking-tight">
+              <h1 className="text-xl font-bold tracking-tight text-gray-900">
                 GenzTech
               </h1>
-              <p className="text-[9px] text-gray-500 font-semibold tracking-widest uppercase">
+
+              <p className="text-[9px] font-semibold uppercase tracking-widest text-gray-500">
                 Discover. Compete. Grow.
               </p>
             </div>
           </Link>
 
-          {/* Desktop Links */}
-          <nav className="hidden xl:flex items-center gap-1">
+          {/* Desktop Navigation */}
+          <nav className="hidden items-center gap-1 xl:flex">
             {navLinks.map((item) => {
               const Icon = item.icon;
+              const active = isActive(item.path);
 
               return (
                 <Link
                   key={item.name}
                   to={item.path}
-                  className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition"
+                  className={`flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                    active
+                      ? "bg-blue-50 text-blue-600"
+                      : "text-gray-600 hover:bg-gray-50 hover:text-blue-600"
+                  }`}
                 >
-                  <Icon size={17} />
-                  {item.name}
+                  <Icon
+                    size={18}
+                    strokeWidth={2}
+                    className={active ? "text-blue-600" : "text-gray-500"}
+                  />
+
+                  <span>{item.name}</span>
                 </Link>
               );
             })}
           </nav>
 
-          {/* Search */}
+          {/* Desktop Search */}
           <form
             onSubmit={handleSearch}
-            className="hidden lg:block flex-1 max-w-xs relative"
+            className="relative hidden max-w-xs flex-1 lg:block"
           >
             <Search
               size={18}
@@ -79,26 +141,26 @@ function Navbar({ onSearch }) {
             />
 
             <input
-              type="text"
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search opportunities..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
             />
           </form>
 
-          {/* Desktop Buttons */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          {/* Authentication Buttons */}
+          <div className="hidden shrink-0 items-center gap-3 md:flex">
             <Link
               to="/login"
-              className="text-sm font-semibold text-gray-700 hover:text-blue-600"
+              className="text-sm font-semibold text-gray-700 transition hover:text-blue-600"
             >
               Login
             </Link>
 
             <Link
               to="/register"
-              className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition shadow-sm"
+              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
               Get Started
             </Link>
@@ -108,8 +170,9 @@ function Navbar({ onSearch }) {
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-100"
+            className="rounded-lg p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -118,8 +181,9 @@ function Navbar({ onSearch }) {
 
         {/* Mobile Menu */}
         {menuOpen && (
-          <div className="md:hidden border-t border-gray-100 py-4 space-y-3">
+          <div className="space-y-3 border-t border-gray-100 py-4 md:hidden">
 
+            {/* Mobile Search */}
             <form onSubmit={handleSearch} className="relative">
               <Search
                 size={18}
@@ -127,35 +191,44 @@ function Navbar({ onSearch }) {
               />
 
               <input
-                type="text"
+                type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search opportunities..."
-                className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none"
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500"
               />
             </form>
 
-            {navLinks.map((item) => {
-              const Icon = item.icon;
+            {/* Mobile Navigation */}
+            <nav className="space-y-1">
+              {navLinks.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.path);
 
-              return (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 p-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-                >
-                  <Icon size={19} />
-                  {item.name}
-                </Link>
-              );
-            })}
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.path}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center gap-3 rounded-xl p-3 text-sm font-semibold transition ${
+                      active
+                        ? "bg-blue-50 text-blue-600"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <Icon size={20} strokeWidth={2} />
+                    <span>{item.name}</span>
+                  </Link>
+                );
+              })}
+            </nav>
 
-            <div className="flex gap-3 pt-3 border-t border-gray-100">
+            {/* Mobile Authentication */}
+            <div className="flex gap-3 border-t border-gray-100 pt-3">
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="flex-1 text-center py-3 border border-gray-200 rounded-xl text-sm font-semibold"
+                className="flex-1 rounded-xl border border-gray-200 py-3 text-center text-sm font-semibold text-gray-700"
               >
                 Login
               </Link>
@@ -163,7 +236,7 @@ function Navbar({ onSearch }) {
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="flex-1 text-center py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold"
+                className="flex-1 rounded-xl bg-blue-600 py-3 text-center text-sm font-semibold text-white"
               >
                 Get Started
               </Link>
@@ -173,7 +246,7 @@ function Navbar({ onSearch }) {
         )}
 
       </div>
-    </div>
+    </header>
   );
 }
 

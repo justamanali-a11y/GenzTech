@@ -1,6 +1,6 @@
 
-import { useNavigate } from "react-router-dom";
-import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 
 // Common event data import
 import { opportunities as eventData } from "../data/opportunities";
@@ -26,8 +26,13 @@ function ExplorePage() {
   // Navigation for Event Details page
   const navigate = useNavigate();
 
-  // Search input state
-  const [search, setSearch] = useState("");
+  // Read and update URL query parameters
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Search input state: URL se initial search value read hogi
+  const [search, setSearch] = useState(
+    searchParams.get("search") || ""
+  );
 
   // Selected category state
   const [activeCategory, setActiveCategory] = useState("All");
@@ -37,6 +42,11 @@ function ExplorePage() {
 
   // Toast notification state
   const [toast, setToast] = useState("");
+
+  // URL change hone par search input ko sync karo
+  useEffect(() => {
+    setSearch(searchParams.get("search") || "");
+  }, [searchParams]);
 
   // Search and category filtering
   const filteredOpportunities = useMemo(() => {
@@ -78,10 +88,13 @@ function ExplorePage() {
     }, 2500);
   };
 
-  // Reset search and category filters
+  // Reset search, URL query and category filters
   const clearFilters = () => {
     setSearch("");
     setActiveCategory("All");
+
+    // URL se search parameter remove karo
+    setSearchParams({}, { replace: true });
   };
 
   return (
@@ -123,7 +136,21 @@ function ExplorePage() {
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              // Search state aur URL dono update honge
+              onChange={(e) => {
+                const value = e.target.value;
+
+                setSearch(value);
+
+                if (value.trim()) {
+                  setSearchParams(
+                    { search: value },
+                    { replace: true }
+                  );
+                } else {
+                  setSearchParams({}, { replace: true });
+                }
+              }}
               placeholder="Search opportunities, contests, hackathons..."
               className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
             />

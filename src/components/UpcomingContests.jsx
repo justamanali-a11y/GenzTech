@@ -12,12 +12,19 @@ import { getCodeforcesContests } from "../services/contest";
 function UpcomingContests() {
   const [contests, setContests] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchContests() {
-      const data = await getCodeforcesContests();
-      setContests(data);
-      setLoading(false);
+      try {
+        const data = await getCodeforcesContests();
+        setContests(data);
+      } catch (error) {
+        console.error("Failed to load contests:", error);
+        setError("Unable to load contests. Please try again.");
+      } finally {
+        setLoading(false);
+      }
     }
 
     fetchContests();
@@ -25,6 +32,7 @@ function UpcomingContests() {
 
   return (
     <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 lg:px-10">
+
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-purple-600">
@@ -42,7 +50,7 @@ function UpcomingContests() {
 
         <Link
           to="/contests"
-          className="flex items-center gap-2 text-sm font-semibold text-blue-600"
+          className="flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800"
         >
           View All <ArrowRight size={17} />
         </Link>
@@ -52,12 +60,17 @@ function UpcomingContests() {
         <p className="py-10 text-center text-gray-500">
           Loading contests...
         </p>
+      ) : error ? (
+        <p className="py-10 text-center text-red-500">
+          {error}
+        </p>
       ) : contests.length === 0 ? (
         <p className="py-10 text-center text-gray-500">
           No upcoming contests found.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+
           {contests.slice(0, 3).map((contest) => (
             <div
               key={contest.id}
@@ -83,19 +96,24 @@ function UpcomingContests() {
 
               <div className="my-5 flex items-center gap-3 border-y border-gray-100 py-4 text-sm text-gray-600">
                 <CalendarDays size={18} className="text-blue-600" />
-                {new Date(contest.startTimeSeconds * 1000).toLocaleString()}
+
+                {new Date(
+                  contest.startTimeSeconds * 1000
+                ).toLocaleString()}
               </div>
 
               <a
-                href="https://codeforces.com/contests"
+                href={`https://codeforces.com/contest/${contest.id}`}
                 target="_blank"
-                rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-600 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
-                Explore Contest <ExternalLink size={16} />
+                Explore Contest
+                <ExternalLink size={16} />
               </a>
             </div>
           ))}
+
         </div>
       )}
     </section>
